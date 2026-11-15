@@ -78,6 +78,33 @@ export function Mark({ name }) {
           <path d="M24 8.2l.6 1.5 1.5.3-1.2 1 .4 1.5-1.3-.8-1.3.8.4-1.5-1.2-1 1.5-.3z" fill="currentColor" />
         </>
       )}
+      {name === "now" && (
+        <>
+          <circle cx="16" cy="16" r="10" {...stroke} />
+          <path d="M16 9.5V16l4.2 2.6" {...stroke} />
+          <circle cx="16" cy="16" r="1.2" fill="currentColor" />
+        </>
+      )}
+      {name === "ahead" && (
+        <>
+          <path d="M7 22c2.2-5.5 5-8.2 9-9.5" {...stroke} />
+          <path d="M14 8.5h7.5V16" {...stroke} />
+          <path d="M21.5 8.5 12 18" {...stroke} />
+        </>
+      )}
+      {name === "join" && (
+        <>
+          <rect x="7" y="6" width="14" height="18" rx="2.5" {...stroke} />
+          <path d="M11 12h6M11 16h6M11 20h3.5" {...stroke} />
+          <path d="M11 8.5h4" {...stroke} />
+        </>
+      )}
+      {name === "home" && (
+        <>
+          <path d="M6.5 14.5 16 7l9.5 7.5" {...stroke} />
+          <path d="M9 13.5V23h5.2v-5.2h3.6V23H23V13.5" {...stroke} />
+        </>
+      )}
     </svg>
   );
 }

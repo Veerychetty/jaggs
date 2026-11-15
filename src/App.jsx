@@ -254,14 +254,21 @@ export default function App() {
           J<span>g</span>
         </a>
         <nav className="side-links" aria-label="Sections">
-          <a className={section === "modes" ? "side-link selected" : "side-link"} href="#modes" aria-label="Now">
-            <Mark name="time" />
+          <a className={section === "top" || section === "" ? "side-link selected" : "side-link"} href="#top">
+            <Mark name="home" />
+            <span className="side-label">Home</span>
           </a>
-          <a className={section === "later" ? "side-link selected" : "side-link"} href="#later" aria-label="Later">
-            <Mark name="face" />
+          <a className={section === "modes" ? "side-link selected" : "side-link"} href="#modes">
+            <Mark name="now" />
+            <span className="side-label">Now</span>
           </a>
-          <a className={section === "list" ? "side-link selected" : "side-link"} href="#list" aria-label="List">
-            <Mark name="quote" />
+          <a className={section === "later" ? "side-link selected" : "side-link"} href="#later">
+            <Mark name="ahead" />
+            <span className="side-label">Later</span>
+          </a>
+          <a className={section === "list" ? "side-link selected" : "side-link"} href="#list">
+            <Mark name="join" />
+            <span className="side-label">Join</span>
           </a>
         </nav>
         <div className="sidebar-bottom">
@@ -276,7 +283,7 @@ export default function App() {
       <header className="topbar">
         <div className="home-name">
           <span className="home-icon">
-            <Mark name="time" />
+            <Mark name="now" />
           </span>
           <div>
             Jaggs Clock
@@ -290,7 +297,7 @@ export default function App() {
             <i className={colonOn ? "on" : ""}>:</i>
             {minutes}
           </span>
-          <a className="cta small" href="#list">
+          <a className="cta small topbar-join" href="#list">
             Join
           </a>
         </div>
