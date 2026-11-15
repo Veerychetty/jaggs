@@ -717,18 +717,18 @@ footer span:first-child {
     order: -1;
     width: 100%;
     height: auto;
-    aspect-ratio: 9 / 16;
-    max-height: min(72vh, 680px);
+    aspect-ratio: 16 / 9;
+    max-height: none;
     border-radius: 0;
     box-shadow: none;
     background: #0a0806;
   }
   .stage-video video {
     object-fit: cover;
-    object-position: 50% 42%;
+    object-position: center center;
   }
   .hero-copy {
-    padding: 1.15rem 1.1rem 0;
+    padding: 0.95rem 1.1rem 0;
   }
   .hero-copy h1 {
     font-size: clamp(1.85rem, 7vw, 2.35rem);
