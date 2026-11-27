@@ -3,3 +3,13 @@ dist
 .DS_Store
 *.local
 _ppt/
+public/product/blender_prep/
+public/product/*.glb
+public/product/*.blend
+public/product/*.blend1
+DISPLAY/
+tools/
+scripts/
+*.docx
+WhatsApp*
+img [0-9].png

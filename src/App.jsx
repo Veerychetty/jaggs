@@ -1,411 +1,373 @@
-import { useEffect, useRef, useState } from "react";
-import { Mark } from "./icons";
+import { useCallback, useEffect, useState } from "react";
+import AsciiIntro from "./AsciiIntro.jsx";
+import ClockScene from "./ClockScene.jsx";
 
-const QUOTES = [
-  "The day can wait one quiet minute.",
-  "Warm lamp. Cold hour. You, between them.",
-  "Leave the bright tabs for morning.",
-  "The city can hum. You don't have to.",
-  "A brighter you, tomorrow.",
-  "Nothing on this desk needs you louder.",
-  "The sky is doing its job.",
-  "Soft rooms make honest clocks.",
+/** Feature gallery — cycles like a GIF */
+const GALLERY = [
+  { src: "/product/cut/render-1.png?v=5", label: "hi mode", note: "matrix greeting + qr" },
+  { src: "/product/cut/render-2.png?v=5", label: "companion", note: "expressive desk presence" },
+  { src: "/product/cut/still-3.png?v=5", label: "time", note: "the hour, large on the matrix" },
+  { src: "/product/cut/still-4.png?v=5", label: "weather", note: "live sky on the side panel" },
+  { src: "/product/cut/still-5.png?v=5", label: "night", note: "soft glow when it is dark" },
 ];
 
-const FALLBACK_WEATHER = { temp: 31, label: "Partly Cloudy", city: "Chennai" };
-
-function skyLabel(code) {
-  if (code === 0) return "Clear";
-  if (code <= 3) return "Partly Cloudy";
-  if (code <= 48) return "Fog";
-  if (code <= 67) return "Rain";
-  if (code <= 77) return "Snow";
-  if (code <= 82) return "Showers";
-  return "Storm";
-}
-
-const SLIDES = [
-  { src: "/slides/slide-1.jpeg", alt: "Something is missing. Our tables see everything, but rarely understand." },
-  { src: "/slides/slide-2.png", alt: "Meet Jaggs, your table companion." },
-  { src: "/slides/slide-3.png", alt: "More than time. Morning, focus, a rainy day, and night." },
-  { src: "/slides/slide-4.png", alt: "Relax, plan, smart reminders, and an AI companion." },
-  { src: "/slides/slide-5.jpeg", alt: "Thoughtful features of the future Jaggs." },
-  { src: "/slides/slide-6.png", alt: "Impact today. Better tomorrow." },
-  { src: "/slides/slide-7.png", alt: "Thank you. Let's build the future together." },
+const FEATURES = [
+  { title: "time", copy: "the hour, large on the matrix." },
+  { title: "weather", copy: "live sky for chennai on the side panel." },
+  { title: "animation", copy: "pixel reactions for sun, rain, cloud, storm." },
+  { title: "alarms", copy: "set a time. jaggs shows it when it matters." },
+  { title: "reminders", copy: "a note on the desk, not another phone ping." },
+  { title: "quotes", copy: "one short line. motivational or quiet." },
 ];
 
-function Deck() {
-  const [index, setIndex] = useState(0);
-  const count = SLIDES.length;
-  const slide = SLIDES[index];
+const SPECS = [
+  ["display", "blue led matrix + weather panel"],
+  ["body", "matte black desk companion"],
+  ["sound", "opt-in alarms and weather alerts"],
+  ["setup", "power on · set city · go"],
+  ["company", "ocsyn technologies pvt. ltd."],
+  ["origin", "chennai"],
+];
 
-  function step(direction) {
-    setIndex((current) => (current + direction + count) % count);
-  }
-
+function Icon({ name }) {
+  const common = {
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.2",
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+  };
   return (
-    <div className="deck">
-      <img src={slide.src} alt={slide.alt} />
-      <button type="button" className="deck-arrow prev" onClick={() => step(-1)} aria-label="Previous slide">
-        ‹
-      </button>
-      <button type="button" className="deck-arrow next" onClick={() => step(1)} aria-label="Next slide">
-        ›
-      </button>
-      <p className="deck-count">
-        {index + 1} / {count}
-      </p>
-    </div>
+    <svg className="te-ico" viewBox="0 0 24 24" aria-hidden="true">
+      {name === "product" && (
+        <>
+          <rect x="4" y="8" width="16" height="9" rx="2" {...common} />
+          <circle cx="8" cy="6.5" r="0.8" fill="currentColor" />
+          <circle cx="11" cy="6.5" r="0.8" fill="currentColor" />
+          <circle cx="14" cy="6.5" r="0.8" fill="currentColor" />
+          <circle cx="17" cy="6.5" r="0.8" fill="currentColor" />
+        </>
+      )}
+      {name === "demo" && (
+        <>
+          <circle cx="12" cy="12" r="7" {...common} />
+          <path d="M12 8v4l2.5 1.5" {...common} />
+        </>
+      )}
+      {name === "store" && (
+        <>
+          <path d="M6 8h12l-1 11H7L6 8z" {...common} />
+          <path d="M9 8V7a3 3 0 0 1 6 0v1" {...common} />
+        </>
+      )}
+      {name === "search" && (
+        <>
+          <circle cx="11" cy="11" r="5.5" {...common} />
+          <path d="M15.5 15.5 19 19" {...common} />
+        </>
+      )}
+      {name === "phone" && (
+        <path d="M7 4.5h3l1.2 3-1.7 1.2a10 10 0 0 0 5.8 5.8l1.2-1.7 3 1.2v3A1.5 1.5 0 0 1 18 18.5 13.5 13.5 0 0 1 5.5 6 1.5 1.5 0 0 1 7 4.5z" {...common} />
+      )}
+      {name === "mail" && (
+        <>
+          <rect x="3.5" y="6" width="17" height="12" rx="1.5" {...common} />
+          <path d="m4.5 7.5 7.5 6 7.5-6" {...common} />
+        </>
+      )}
+      {name === "web" && (
+        <>
+          <circle cx="12" cy="12" r="8" {...common} />
+          <path d="M4 12h16M12 4a14 14 0 0 1 0 16M12 4a14 14 0 0 0 0 16" {...common} />
+        </>
+      )}
+    </svg>
   );
 }
 
-function Waitlist() {
+function BuyForm() {
   const [done, setDone] = useState(false);
 
   function onSubmit(event) {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget));
-    const current = JSON.parse(localStorage.getItem("jaggs-list") || "[]");
+    const current = JSON.parse(localStorage.getItem("jaggs-orders") || "[]");
     current.push({ ...data, at: new Date().toISOString() });
-    localStorage.setItem("jaggs-list", JSON.stringify(current));
+    localStorage.setItem("jaggs-orders", JSON.stringify(current));
     setDone(true);
   }
 
-  return (
-    <section className="wait" id="list">
-      <div>
-        <p className="kicker">First light</p>
-        <h2>
-          Keep a place
-          <br />
-          <em>on the desk.</em>
-        </h2>
-        <p className="lede">
-          The first Jaggs clock does three things: the hour, the weather, and one line. Leave your name and we will write when it is ready for a desk.
-        </p>
+  if (done) {
+    return (
+      <div className="te-thanks" role="status">
+        <p>order reserved.</p>
+        <p className="te-muted">ocsyn will write when payment opens.</p>
       </div>
-      {done ? (
-        <div className="thanks" role="status">
-          <strong>You’re on the list.</strong>
-          <p>We’ll write when the first Jaggs clocks are ready for a desk.</p>
-        </div>
-      ) : (
-        <form onSubmit={onSubmit}>
-          <label>
-            Name
-            <input name="name" required autoComplete="name" placeholder="Your name" />
-          </label>
-          <label>
-            Email
-            <input name="email" type="email" required autoComplete="email" placeholder="you@email.com" />
-          </label>
-          <label>
-            City
-            <input name="city" required defaultValue="Chennai" autoComplete="address-level2" />
-          </label>
-          <button className="cta" type="submit">
-            Save my place
-          </button>
-        </form>
-      )}
-    </section>
+    );
+  }
+
+  return (
+    <form className="te-form" onSubmit={onSubmit}>
+      <label>
+        name
+        <input name="name" required autoComplete="name" />
+      </label>
+      <label>
+        email
+        <input name="email" type="email" required autoComplete="email" />
+      </label>
+      <label>
+        city
+        <input name="city" required defaultValue="chennai" autoComplete="address-level2" />
+      </label>
+      <label>
+        phone
+        <input name="phone" required autoComplete="tel" />
+      </label>
+      <button className="te-buy" type="submit">
+        buy jaggs — ₹4,999
+      </button>
+      <p className="te-fine">no surprise fees · free india shipping at launch · 7-day returns</p>
+    </form>
   );
 }
 
-function ScrollFilm({ hours, minutes, colonOn, weather, quote, mode }) {
-  const video = useRef(null);
+function FeatureGallery() {
+  const [index, setIndex] = useState(0);
 
   useEffect(() => {
-    const vid = video.current;
-    if (!vid) return undefined;
-    vid.muted = true;
-    const play = () => {
-      vid.play().catch(() => {});
-    };
-    if (vid.readyState >= 2) play();
-    else vid.addEventListener("canplay", play);
-    return () => vid.removeEventListener("canplay", play);
+    const id = setInterval(() => {
+      setIndex((i) => (i + 1) % GALLERY.length);
+    }, 2800);
+    return () => clearInterval(id);
   }, []);
 
-  const line = mode === "quote" ? quote : `${weather.temp}° ${weather.label} · ${weather.city}`;
+  const item = GALLERY[index];
 
   return (
-    <section className="hero" id="top">
-      <div className="hero-copy">
-        <p className="kicker">Jaggs clock · table companion</p>
-        <h1>
-          Meet Jaggs.
-          <br />
-          <em>Your table companion.</em>
-        </h1>
-        <p className="lede">
-          Designed around your day. The first clock keeps the hour, shows the weather, and leaves one short line.
-        </p>
-        <div className="hero-actions">
-          <a className="cta" href="#list">
-            Keep a place
-          </a>
-          <a className="ghost" href="#later">
-            Where it is going
-          </a>
-        </div>
-        <p className="film-line">
-          <strong>
-            {hours}
-            <i className={colonOn ? "on" : ""}>:</i>
-            {minutes}
-          </strong>
-          <span>{line}</span>
-        </p>
-      </div>
-      <figure className="stage-video">
-        <video
-          ref={video}
-          src="/jaggs-desk.mp4"
-          muted
-          autoPlay
-          loop
-          playsInline
-          preload="auto"
-          poster="/clock.jpg"
-        />
+    <div className="te-gallery">
+      <figure className="te-gallery-frame">
+        {GALLERY.map((g, i) => (
+          <img
+            key={g.src}
+            src={g.src}
+            alt=""
+            className={i === index ? "is-on" : ""}
+          />
+        ))}
+        <figcaption>
+          <span className="te-gallery-label">{item.label}</span>
+          <span className="te-gallery-note">{item.note}</span>
+        </figcaption>
       </figure>
-    </section>
+      <div className="te-gallery-dots" role="tablist" aria-label="feature moments">
+        {GALLERY.map((g, i) => (
+          <button
+            key={g.src}
+            type="button"
+            role="tab"
+            aria-selected={i === index}
+            className={i === index ? "active" : ""}
+            onClick={() => setIndex(i)}
+            aria-label={g.label}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
 
 export default function App() {
-  const [now, setNow] = useState(() => new Date());
-  const [weather, setWeather] = useState(FALLBACK_WEATHER);
-  const [mode, setMode] = useState("weather");
-  const [quoteIndex, setQuoteIndex] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    let gone = false;
-    fetch(
-      "https://api.open-meteo.com/v1/forecast?latitude=13.0827&longitude=80.2707&current=temperature_2m,weather_code&timezone=Asia%2FKolkata"
-    )
-      .then((response) => response.json())
-      .then((data) => {
-        if (gone || !data.current) return;
-        setWeather({
-          temp: Math.round(data.current.temperature_2m),
-          label: skyLabel(data.current.weather_code),
-          city: "Chennai",
-        });
-      })
-      .catch(() => {});
-    return () => {
-      gone = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setMode((current) => {
-        if (current === "quote") {
-          setQuoteIndex((index) => (index + 1) % QUOTES.length);
-          return "weather";
-        }
-        return "quote";
-      });
-    }, 7000);
-    return () => clearInterval(id);
-  }, []);
-
-  const hours = String(now.getHours()).padStart(2, "0");
-  const minutes = String(now.getMinutes()).padStart(2, "0");
-  const colonOn = now.getSeconds() % 2 === 0;
-  const quote = QUOTES[quoteIndex];
-  const [section, setSection] = useState("top");
-  const dateLabel = now.toLocaleDateString("en-IN", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
-
-  useEffect(() => {
-    const sync = () => setSection((window.location.hash || "#top").slice(1) || "top");
-    sync();
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
-  }, []);
+  const [showIntro, setShowIntro] = useState(true);
+  const endIntro = useCallback(() => setShowIntro(false), []);
 
   return (
     <>
-      <div className="lights" aria-hidden="true">
-        <div className="lamp">
-          <span className="shade" />
-          <span className="bulb" />
-        </div>
-        <div className="beam" />
-        <div className="blue-pool" />
-        <div className="vignette" />
-      </div>
-      <div className="grain" aria-hidden="true" />
+      {showIntro && <AsciiIntro onDone={endIntro} />}
 
-      <div className="app-shell">
-      <aside className="sidebar">
-        <a className="brand" href="#top" aria-label="Jaggs home">
-          J<span>g</span>
+      <div className={`te-frame ${showIntro ? "is-booting" : "is-ready"}`}>
+      <div className="te-corners" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
+
+      {/* Full-bleed 3D — edge to edge behind nav (TE style) */}
+      <section className="te-hero" id="top" aria-label="jaggs 3d">
+        <figure className="te-stage te-stage-3d">
+          {!showIntro && <ClockScene />}
+        </figure>
+        <p className="te-whisper">
+          ocsyn technologies presents jaggs — a desk companion with matrix time, expressive weather,
+          and one short line. made for the table you already have.
+        </p>
+      </section>
+
+      <header className="te-nav">
+        <a className="te-logo" href="#top">
+          <span className="te-brand">ocsyn</span>
+          <span className="te-subbrand">jaggs</span>
         </a>
-        <nav className="side-links" aria-label="Sections">
-          <a className={section === "top" || section === "" ? "side-link selected" : "side-link"} href="#top">
-            <Mark name="home" />
-            <span className="side-label">Home</span>
+        <nav>
+          <a href="#product">
+            <Icon name="product" />
+            <span>product</span>
           </a>
-          <a className={section === "modes" ? "side-link selected" : "side-link"} href="#modes">
-            <Mark name="now" />
-            <span className="side-label">Now</span>
+          <a href="#features">
+            <Icon name="demo" />
+            <span>features</span>
           </a>
-          <a className={section === "later" ? "side-link selected" : "side-link"} href="#later">
-            <Mark name="ahead" />
-            <span className="side-label">Later</span>
+          <a href="#buy">
+            <Icon name="store" />
+            <span>store</span>
           </a>
-          <a className={section === "list" ? "side-link selected" : "side-link"} href="#list">
-            <Mark name="join" />
-            <span className="side-label">Join</span>
+          <a href="#company">
+            <Icon name="search" />
+            <span>company</span>
           </a>
         </nav>
-        <div className="sidebar-bottom">
-          <span className="connection-mark" title="Live in Chennai">
-            <Mark name="live" />
-          </span>
-          <span className="avatar" aria-hidden="true">CH</span>
-        </div>
-      </aside>
-
-      <div className="workspace">
-      <header className="topbar">
-        <div className="home-name">
-          <span className="home-icon">
-            <Mark name="now" />
-          </span>
-          <div>
-            Jaggs Clock
-            <span className="home-subtitle">Chennai · table companion</span>
-          </div>
-        </div>
-        <div className="topbar-right">
-          <span className="header-date">{dateLabel}</span>
-          <span className="header-clock">
-            {hours}
-            <i className={colonOn ? "on" : ""}>:</i>
-            {minutes}
-          </span>
-          <a className="cta small topbar-join" href="#list">
-            Join
-          </a>
-        </div>
+        <a className="te-cart" href="#buy">
+          buy
+        </a>
       </header>
+      <nav className="te-mobile-nav" aria-label="mobile">
+        <a href="#product">product</a>
+        <a href="#features">features</a>
+        <a href="#buy">store</a>
+        <a href="#company">company</a>
+      </nav>
 
       <main>
-        <ScrollFilm
-          hours={hours}
-          minutes={minutes}
-          colonOn={colonOn}
-          weather={weather}
-          quote={quote}
-          mode={mode}
-        />
-
-        <section className="modes" id="modes">
-          <header className="section-head">
-            <p className="kicker">On this clock</p>
-            <h2>
-              Three things,
-              <br />
-              <em>for now.</em>
-            </h2>
-          </header>
-          <div className="now-grid">
-            <article>
-              <Mark name="time" />
-              <h3>Time</h3>
-              <p>The hour, large enough to read from across the desk.</p>
-              <strong className="neon">
-                {hours}:{minutes}
-              </strong>
-            </article>
-            <article>
-              <Mark name="weather" />
-              <h3>Weather</h3>
-              <p>The sky outside {weather.city}, live on the side panel.</p>
-              <strong className="neon">
-                {weather.temp}°<small>{weather.label}</small>
-              </strong>
-            </article>
-            <article>
-              <Mark name="quote" />
-              <h3>Quotes</h3>
-              <p>One short line. A note for the desk, not a lecture.</p>
-              <blockquote>“{quote}”</blockquote>
-            </article>
-          </div>
-        </section>
-
-        <section className="later-sec" id="later">
-          <header className="section-head">
-            <p className="kicker">The Jaggs ahead</p>
-            <h2>
-              More than time.
-              <br />
-              <em>Lives with you.</em>
-            </h2>
-            <p className="lede">
-              The clock on this page is the first light. The companion below is where Jaggs is going: a face for the whole day, still on the same desk.
+        <section className="te-band" id="product">
+          <div className="te-band-copy">
+            <p className="te-kicker">ocsyn / jaggs</p>
+            <h1>more than a clock.</h1>
+            <p>
+              matrix time. expressive weather. one short line on the desk.
+              designed in chennai by ocsyn technologies.
             </p>
+            <div className="te-actions">
+              <a className="te-primary" href="#features">
+                explore jaggs
+              </a>
+              <a className="te-ghost" href="#buy">
+                buy now
+              </a>
+            </div>
+          </div>
+          <FeatureGallery />
+        </section>
+
+        <section className="te-features" id="features">
+          <header>
+            <p className="te-kicker">features</p>
+            <h2>show the result, not just the label.</h2>
           </header>
-
-          <Deck />
-
-          <div className="future-grid">
-            <article>
-              <Mark name="live" />
-              <h3>Real-time info</h3>
-              <p>The day as it happens. Date, hour, and what is next, without opening a phone.</p>
-            </article>
-            <article>
-              <Mark name="sky" />
-              <h3>Smart weather</h3>
-              <p>Temperature, the feel of the air, and a line about the sky you are actually under.</p>
-            </article>
-            <article>
-              <Mark name="focus" />
-              <h3>Focus tools</h3>
-              <p>A quiet hour on the desk. Distractions off. You on.</p>
-            </article>
-            <article>
-              <Mark name="bell" />
-              <h3>Smart reminders</h3>
-              <p>The small things, said once, at the right time. A glass of water. A call home.</p>
-            </article>
-            <article>
-              <Mark name="pair" />
-              <h3>Clock-to-Clock</h3>
-              <p>One Jaggs, then another, sharing the same room without a fuss.</p>
-            </article>
-            <article>
-              <Mark name="face" />
-              <h3>AI personality</h3>
-              <p>A companion with a tone of its own. It knows the hour you are in.</p>
-            </article>
+          <div className="te-grid">
+            {FEATURES.map((item) => (
+              <article key={item.title}>
+                <h3>{item.title}</h3>
+                <p>{item.copy}</p>
+              </article>
+            ))}
           </div>
         </section>
 
-        <Waitlist />
+        <section className="te-specs" id="support">
+          <header>
+            <p className="te-kicker">specs</p>
+            <h2>what you get.</h2>
+          </header>
+          <dl>
+            {SPECS.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul className="te-box">
+            <li>jaggs clock</li>
+            <li>usb-c power cable</li>
+            <li>quick start card</li>
+          </ul>
+        </section>
+
+        <section className="te-store" id="buy">
+          <div>
+            <p className="te-kicker">store</p>
+            <h2>buy jaggs.</h2>
+            <p className="te-price">
+              ₹4,999 <span>incl. gst estimate</span>
+            </p>
+            <ul>
+              <li>free shipping in india at launch</li>
+              <li>7-day returns on unused units</li>
+              <li>1-year manufacturing warranty</li>
+            </ul>
+          </div>
+          <BuyForm />
+        </section>
+
+        <section className="te-company" id="company">
+          <header className="te-company-head">
+            <p className="te-kicker">company</p>
+            <h2>ocsyn</h2>
+            <p className="te-company-tag">technologies · chennai</p>
+          </header>
+
+          <div className="te-company-grid">
+            <div className="te-company-block">
+              <p className="te-meta">founder</p>
+              <p className="te-company-name">zion christopher</p>
+              <p className="te-company-role">founder &amp; ceo</p>
+            </div>
+
+            <div className="te-company-block">
+              <p className="te-meta">studio</p>
+              <address>
+                31, abirami nagar
+                <br />
+                irumbuliyur, west tambaram
+                <br />
+                chennai-600 045
+              </address>
+            </div>
+
+            <div className="te-company-block">
+              <p className="te-meta">contact</p>
+              <a className="te-company-link" href="tel:+919150294166">
+                +91 9150294166
+              </a>
+              <a className="te-company-link" href="mailto:zionchris@ocsyn.net">
+                zionchris@ocsyn.net
+              </a>
+              <a className="te-company-link" href="https://www.ocsyn.net" target="_blank" rel="noreferrer">
+                www.ocsyn.net
+              </a>
+            </div>
+          </div>
+        </section>
       </main>
 
-      <footer>
-        <span>Jaggs</span>
-        <span>Your table companion.</span>
-        <span>Chennai</span>
+      <footer className="te-foot">
+        <div>
+          <strong>ocsyn</strong>
+          <p>jaggs desk companion</p>
+          <p>chennai, india</p>
+        </div>
+        <div>
+          <a href="#product">product</a>
+          <a href="#features">features</a>
+          <a href="#buy">store</a>
+          <a href="#company">company</a>
+        </div>
+        <div>
+          <p>©{new Date().getFullYear()} ocsyn technologies pvt. ltd.</p>
+          <p>all rights reserved</p>
+        </div>
       </footer>
-      </div>
       </div>
     </>
   );

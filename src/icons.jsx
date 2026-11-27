@@ -105,6 +105,13 @@ export function Mark({ name }) {
           <path d="M9 13.5V23h5.2v-5.2h3.6V23H23V13.5" {...stroke} />
         </>
       )}
+      {name === "music" && (
+        <>
+          <path d="M12 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" {...stroke} />
+          <path d="M15 19V7.5l9-2V17" {...stroke} />
+          <path d="M24 17a3 3 0 1 0 0-6" {...stroke} />
+        </>
+      )}
     </svg>
   );
 }
